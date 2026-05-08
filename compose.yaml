@@ -1,0 +1,47 @@
+services:
+  dnsshooter:
+    build: .
+    image: dnsshooter:latest
+    hostname: dnsshooter
+    container_name: dnsshooter
+    restart: unless-stopped
+
+    extra_hosts:
+      # Allows the container to reach AdGuard Home running on the Docker host
+      - "host.docker.internal:host-gateway"
+
+    environment:
+      # REQUIRED: AdGuard Home control API base URL
+      # Default assumes AdGuard Home is on the same Docker host, port 3000
+      # If AdGuard Home is on a different host (e.g. via WireGuard): "http://10.x.x.x:3000/control"
+      ADGUARD_URL: "http://host.docker.internal:3000/control"
+
+      # AdGuard Home credentials
+      ADGUARD_USERNAME: "admin"
+      # CLI users: create a .env file next to this compose file with:
+      #   ADGUARD_PASSWORD=your_adguardhome_password
+      # Portainer users: add the environment variable directly
+      ADGUARD_PASSWORD: ${ADGUARD_PASSWORD}
+
+      # Optional: where ESC navigates to (e.g. your homelab dashboard)
+      # Leave blank ("") to disable ESC entirely
+      RETURN_URL: ""
+
+      # Background style: starfield | dark | nebula
+      BG_MODE: starfield
+
+      # Sky region shown when BG_MODE=starfield:
+      #   summer_triangle | orion | scorpius | southern_cross
+      SKY_PRESET: summer_triangle
+
+      # Set BG_IMAGE to use a custom background image (URL or /bg/your-file.jpg)
+      # If set, BG_IMAGE overrides BG_MODE entirely
+      BG_IMAGE: ""
+
+    volumes:
+      # Drop custom background images here (maps to /app/static/bg/ inside container)
+      - ./bg:/app/static/bg
+
+    ports:
+      # Host port : container port. Change the left side if 4653 is taken
+      - "4653:4653"
