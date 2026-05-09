@@ -8,7 +8,7 @@ dnsshooter is a small FastAPI web app that turns AdGuard Home DNS query activity
 
 ## Run / build
 
-This project has no local Python entry point — it is designed to run as a Docker image layered on top of `ghcr.io/m00grin/ph-intercept:latest`, which provides the base runtime, dependencies, and the `static/` asset tree (JS, CSS, fonts, starfield data, splash, game). Only `app.py`, `core/`, and `templates/` live in this repo.
+This project is fully self-contained: it builds from `python:3.14-slim` and bundles the frontend assets (vendored from upstream `ph-intercept`) under `static/`. The Python adapter (`app.py`, `core/`) and templates (`templates/`) are this repo's own code. There is no local Python entry point — everything runs inside the Docker container.
 
 ```bash
 # Build + run (reads ADGUARD_PASSWORD from .env next to compose.yaml)
@@ -47,7 +47,7 @@ The Python side is intentionally thin — it polls AdGuard, normalizes results i
 
 ### Translation layer
 
-The frontend was written for Pi-hole's API; the Python in this repo is the adapter that lets the unchanged ph-intercept frontend talk to AdGuard. Keep response shapes matching Pi-hole's expectations even when AdGuard's native fields differ (e.g. `block_timer: None`, `gravity` summed from filter `rules_count`, percent computed locally).
+The frontend (`static/`, vendored from `ph-intercept`) was written for Pi-hole's API; the Python in this repo is the adapter that lets it talk to AdGuard unchanged. Keep response shapes matching Pi-hole's expectations even when AdGuard's native fields differ (e.g. `block_timer: None`, `gravity` summed from filter `rules_count`, percent computed locally). When pulling in updates from upstream `ph-intercept`, only the `static/` tree should change — `app.py`, `core/`, and `templates/index.html` are this repo's own.
 
 ### Configuration (`core/config.py`)
 
